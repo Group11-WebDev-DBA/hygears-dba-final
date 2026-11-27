@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attendance | Hygears HQ System</title>
+  <meta name="description" content="Attendance log of the Hygears HQ.">
+  <link rel="icon" href="hygears-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=DM+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="attendance" class="tags">
+<a class="skip" href="#main">Skip to content</a>
+<!-- Shared header: header.php in the PHP rebuild -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="dashboard.html"><img src="hygears-logo.png" alt="Hygears" width="36" height="36"><span>HQ System<small>Logbook and inventory</small></span></a>
+    <span class="sample-tag">Sample data</span>
+    <p class="who">Signed in as <strong>Paolo Reyes</strong><br>Officer</p>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<nav class="nav" id="nav" aria-label="Main">
+  <ul>
+    <li><a href="index.html">Door kiosk</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="attendance.html" aria-current="page">Attendance</a></li>
+    <li><a href="people.html">People</a></li>
+    <li><a href="items.html">Inventory</a></li>
+    <li><a href="requests.html">Requests <span class="count" hidden>0<span class="visually-hidden"> pending</span></span></a></li>
+    <li><a href="reports.html">Reports</a></li>
+    <li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <div class="page-head">
+    <div>
+      <h1>Attendance log</h1>
+      <p>Replaces the paper entry and exit logbook. Rows with no <code>time_out</code> are people still inside.</p>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="a-h">
+    <span class="bin-tag">attendance JOIN person JOIN purpose LEFT JOIN member</span>
+    <div class="panel-head"><h2 id="a-h">Entries</h2><button class="btn" type="button" id="export-btn">Export CSV</button></div>
+    <form class="filters" id="att-filters" role="search">
+      <div class="field"><label for="f-date">Date <span class="col">DATE(time_in)</span></label><select id="f-date"></select></div>
+      <div class="field"><label for="f-purpose">Purpose <span class="col">purpose_id</span></label><select id="f-purpose"></select></div>
+      <div class="field"><label for="f-who">Members or visitors</label>
+        <select id="f-who"><option value="">Everyone</option><option value="member">Members</option><option value="visitor">Not members (no member row)</option></select></div>
+      <label class="check"><input type="checkbox" id="f-inside"> Still open only</label>
+      <button class="btn" type="reset">Clear filters</button>
+    </form>
+    <p class="count-line" id="att-count" aria-live="polite"></p>
+    <table class="rtable">
+      <thead><tr><th scope="col">#<span class="col">attendance_id</span></th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Date</th><th scope="col">In<span class="col">time_in</span></th><th scope="col">Out<span class="col">time_out</span></th><th scope="col">Notes<span class="col">notes</span></th></tr></thead>
+      <tbody id="att-body"></tbody>
+    </table>
+    <p class="rule">The database rejects a sign-out earlier than the sign-in: <code>chk_attendance_times</code> (time_out &gt; time_in).</p>
+  </section>
+
+  <section class="panel" id="forgot" aria-labelledby="fg-h">
+    <span class="bin-tag">UPDATE attendance SET time_out = ?</span>
+    <h2 id="fg-h">Forgot to sign out <span id="forgot-count">(0)</span></h2>
+    <p class="muted">Sign-ins from earlier days that never got a <code>time_out</code>. Ask the person when they left, then set it here.</p>
+    <table class="rtable">
+      <thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Signed in</th><th scope="col">Left at</th></tr></thead>
+      <tbody id="forgot-body"></tbody>
+    </table>
+  </section>
+</main>
+
+<!-- Shared footer: footer.php -->
+<footer class="foot">
+  <p>Hygears HQ System &middot; PUP student research organization &middot; Prototype with sample data stored in this browser, database <code>hygears_db</code></p>
+</footer>
+<div id="toast-region" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

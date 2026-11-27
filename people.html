@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>People | Hygears HQ System</title>
+  <meta name="description" content="People and members of the Hygears HQ.">
+  <link rel="icon" href="hygears-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=DM+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="people">
+<a class="skip" href="#main">Skip to content</a>
+<!-- Shared header: header.php in the PHP rebuild -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="dashboard.html"><img src="hygears-logo.png" alt="Hygears" width="36" height="36"><span>HQ System<small>Logbook and inventory</small></span></a>
+    <span class="sample-tag">Sample data</span>
+    <p class="who">Signed in as <strong>Paolo Reyes</strong><br>Officer</p>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<nav class="nav" id="nav" aria-label="Main">
+  <ul>
+    <li><a href="index.html">Door kiosk</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="attendance.html">Attendance</a></li>
+    <li><a href="people.html" aria-current="page">People</a></li>
+    <li><a href="items.html">Inventory</a></li>
+    <li><a href="requests.html">Requests <span class="count" hidden>0<span class="visually-hidden"> pending</span></span></a></li>
+    <li><a href="reports.html">Reports</a></li>
+    <li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <div class="page-head">
+    <div>
+      <h1>People and members</h1>
+      <p>Everyone who signs the log is a <code>person</code>. Members also have a <code>member</code> row with a role.</p>
+    </div>
+    <a class="btn" href="#add">Add a person</a>
+  </div>
+
+  <section class="panel" aria-labelledby="pl-h">
+    <div class="panel-head"><h2 id="pl-h">Directory</h2><span class="source">person LEFT JOIN member LEFT JOIN role</span></div>
+    <form class="filters" id="p-filters" role="search">
+      <div class="field"><label for="p-search">Search name, student number or contact</label><input type="search" id="p-search"></div>
+      <div class="field"><label for="p-type">Show</label>
+        <select id="p-type"><option value="">Everyone</option><option value="member">Members</option><option value="inactive">Inactive members</option><option value="visitor">Not members</option></select></div>
+    </form>
+    <p class="count-line" id="p-count" aria-live="polite"></p>
+    <table class="rtable">
+      <thead><tr><th scope="col">#<span class="col">person_id</span></th><th scope="col">Name</th><th scope="col">Student number<span class="col">student_id</span></th><th scope="col">Role or affiliation</th><th scope="col">Contact<span class="col">contact_number</span></th><th scope="col">Member status<span class="col">is_active</span></th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+      <tbody id="p-body"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" id="member-panel" aria-labelledby="member-title" hidden>
+    <div class="panel-head"><h2 id="member-title">Membership</h2><span class="source" id="member-source">member</span></div>
+    <form class="form" id="member-form" novalidate>
+      <div class="form-row">
+        <div class="field"><label for="m-role">Role <span class="col">role_id</span></label><select id="m-role" name="role_id"></select>
+          <p class="hint">Only roles that can approve may decide requests.</p></div>
+        <div class="field"><label for="m-email">Email <span class="col">email</span></label><input type="email" id="m-email" name="email" maxlength="100" aria-describedby="m-email-msg"><div id="m-email-msg"></div></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label for="m-joined">Joined on <span class="col">joined_on</span></label><input type="date" id="m-joined" name="joined_on" aria-describedby="m-joined-msg"><div id="m-joined-msg"></div></div>
+        <div class="field" id="m-active-row"><span class="label">Status <span class="col">is_active</span></span><label class="check"><input type="checkbox" id="m-active" name="is_active"> Active member</label></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="submit">Save membership</button><button class="btn" type="button" id="m-cancel">Close</button></div>
+      <div id="m-result" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="panel" id="add" aria-labelledby="add-h">
+    <div class="panel-head"><h2 id="add-h">Add a person</h2><span class="source">INSERT INTO person (+ member)</span></div>
+    <form class="form" id="person-form" novalidate>
+      <div class="form-row">
+        <div class="field"><label for="pf-first">First name <span class="col">first_name</span></label><input type="text" id="pf-first" name="first_name" maxlength="50" aria-describedby="pf-first-msg"><div id="pf-first-msg"></div></div>
+        <div class="field"><label for="pf-last">Last name <span class="col">last_name</span></label><input type="text" id="pf-last" name="last_name" maxlength="50" aria-describedby="pf-last-msg"><div id="pf-last-msg"></div></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label for="pf-sid">Student number <span class="col">student_id</span></label><input type="text" id="pf-sid" name="student_id" maxlength="20" aria-describedby="pf-sid-hint pf-sid-msg">
+          <p class="hint" id="pf-sid-hint">Leave empty for outside visitors. Required for members, including the adviser (see NOTES).</p><div id="pf-sid-msg"></div></div>
+        <div class="field"><label for="pf-contact">Contact number <span class="col">contact_number</span></label><input type="tel" id="pf-contact" name="contact_number" maxlength="20" aria-describedby="pf-contact-msg"><div id="pf-contact-msg"></div></div>
+      </div>
+      <div class="field"><label for="pf-aff">Affiliation <span class="col">affiliation</span></label><input type="text" id="pf-aff" name="affiliation" maxlength="100"><p class="hint">For outsiders: their school or organization.</p></div>
+      <label class="check"><input type="checkbox" id="pf-member"> Also make this person a member</label>
+      <div id="pf-member-fields" hidden>
+        <div class="form-row">
+          <div class="field"><label for="pf-role">Role <span class="col">role_id</span></label><select id="pf-role" name="role_id"></select></div>
+          <div class="field"><label for="pf-joined">Joined on <span class="col">joined_on</span></label><input type="date" id="pf-joined" name="joined_on" aria-describedby="pf-joined-msg"><div id="pf-joined-msg"></div></div>
+        </div>
+        <div class="field mt"><label for="pf-email">Email <span class="col">email</span></label><input type="email" id="pf-email" name="email" maxlength="100" aria-describedby="pf-email-msg"><div id="pf-email-msg"></div></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="submit">Add person</button></div>
+      <div id="pf-result" aria-live="polite"></div>
+    </form>
+  </section>
+</main>
+
+<!-- Shared footer: footer.php -->
+<footer class="foot">
+  <p>Hygears HQ System &middot; PUP student research organization &middot; Prototype with sample data stored in this browser, database <code>hygears_db</code></p>
+</footer>
+<div id="toast-region" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

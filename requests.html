@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requests | Hygears HQ System</title>
+  <meta name="description" content="Borrowing requests at the Hygears HQ.">
+  <link rel="icon" href="hygears-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=DM+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="requests">
+<a class="skip" href="#main">Skip to content</a>
+<!-- Shared header: header.php in the PHP rebuild -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="dashboard.html"><img src="hygears-logo.png" alt="Hygears" width="36" height="36"><span>HQ System<small>Logbook and inventory</small></span></a>
+    <span class="sample-tag">Sample data</span>
+    <p class="who">Signed in as <strong>Paolo Reyes</strong><br>Officer</p>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<nav class="nav" id="nav" aria-label="Main">
+  <ul>
+    <li><a href="index.html">Door kiosk</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="attendance.html">Attendance</a></li>
+    <li><a href="people.html">People</a></li>
+    <li><a href="items.html">Inventory</a></li>
+    <li><a href="requests.html" aria-current="page">Requests <span class="count" hidden>0<span class="visually-hidden"> pending</span></span></a></li>
+    <li><a href="reports.html">Reports</a></li>
+    <li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <div class="page-head">
+    <div>
+      <h1>Borrowing requests</h1>
+      <p>A member asks, an officer decides, tools come back. Status only moves <code>pending</code> &rarr; <code>approved</code> or <code>rejected</code>, then <code>approved</code> &rarr; <code>completed</code>.</p>
+    </div>
+    <a class="btn" href="#new">Write a new request</a>
+  </div>
+
+  <section class="panel" id="pending" aria-labelledby="pending-title">
+    <div class="panel-head"><h2 id="pending-title">Pending (<span id="pending-count">0</span>)</h2><span class="source">item_request WHERE status = 'pending', request_line, v_item_stock</span></div>
+    <div id="pending-list"></div>
+    <p class="rule">Approving re-checks <code>v_item_stock.quantity_available</code> for every line. The database itself does not block over-approval, so this check is the only guard (see NOTES).</p>
+  </section>
+
+  <section class="panel" id="loans" aria-labelledby="loans-title">
+    <div class="panel-head"><h2 id="loans-title">Tools out (<span id="loan-count">0</span>)</h2><span class="source">v_open_loans, overdue first</span></div>
+    <table class="rtable">
+      <thead><tr><th scope="col">Request</th><th scope="col">Tool</th><th scope="col">Borrower</th><th scope="col">Borrowed<span class="col">borrowed_at</span></th><th scope="col">Due<span class="col">due_date</span></th><th scope="col">Status<span class="col">is_overdue</span></th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+      <tbody id="loan-body"></tbody>
+    </table>
+    <p class="rule">Approval is the hand-over: <code>borrowed_at</code> is <code>decided_at</code>. Marking the last tool returned sets the request to <code>completed</code>.</p>
+  </section>
+
+  <div class="cols">
+    <section class="panel" id="new" aria-labelledby="new-title">
+      <div class="panel-head"><h2 id="new-title">New request</h2><span class="source">INSERT INTO item_request, request_line</span></div>
+      <form class="form" id="request-form" novalidate>
+        <div class="field">
+          <label for="rq-member">Requested by <span class="col">requested_by</span></label>
+          <select id="rq-member" name="requested_by" aria-describedby="rq-member-hint rq-member-msg"></select>
+          <p class="hint" id="rq-member-hint">Active members only. Visitors can use tools inside the HQ but cannot borrow.</p>
+          <div id="rq-member-msg"></div>
+        </div>
+        <div id="lines"></div>
+        <p class="hint">Tools need a due date. Consumables have none, so the date box turns off for them.</p>
+        <div class="actions">
+          <button class="btn" type="button" id="add-line">Add another item</button>
+          <button class="btn btn-primary" type="submit">Send request</button>
+        </div>
+        <div id="request-result" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="panel" id="history" aria-labelledby="hist-title">
+      <div class="panel-head"><h2 id="hist-title">Decided</h2><span class="source">item_request WHERE status &lt;&gt; 'pending'</span></div>
+      <table class="rtable">
+        <thead><tr><th scope="col">Request</th><th scope="col">By</th><th scope="col">Requested</th><th scope="col">Decided by</th><th scope="col">Status</th></tr></thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<!-- Shared footer: footer.php -->
+<footer class="foot">
+  <p>Hygears HQ System &middot; PUP student research organization &middot; Prototype with sample data stored in this browser, database <code>hygears_db</code></p>
+</footer>
+<div id="toast-region" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

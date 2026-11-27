@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Door kiosk | Hygears HQ System</title>
+  <meta name="description" content="Sign in and out of the Hygears HQ.">
+  <link rel="icon" href="hygears-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=DM+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index" class="kiosk tags">
+<a class="skip" href="#main">Skip to content</a>
+<!-- Shared header: header.php in the PHP rebuild -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="dashboard.html"><img src="hygears-logo.png" alt="Hygears" width="36" height="36"><span>HQ System<small>Logbook and inventory</small></span></a>
+    <span class="sample-tag">Sample data</span>
+    <p class="who">Signed in as <strong>Paolo Reyes</strong><br>Officer</p>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<nav class="nav" id="nav" aria-label="Main">
+  <ul>
+    <li><a href="index.html" aria-current="page">Door kiosk</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="attendance.html">Attendance</a></li>
+    <li><a href="people.html">People</a></li>
+    <li><a href="items.html">Inventory</a></li>
+    <li><a href="requests.html">Requests <span class="count" hidden>0<span class="visually-hidden"> pending</span></span></a></li>
+    <li><a href="reports.html">Reports</a></li>
+    <li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+
+<main id="main" tabindex="-1">
+  <a class="jump-out" href="#inside">Leaving? Sign out here <span><span id="jump-count">0 inside</span> <span aria-hidden="true">&darr;</span></span></a>
+  <div class="kiosk-grid">
+    <section class="panel" aria-labelledby="signin-h">
+      <span class="bin-tag">INSERT INTO attendance</span>
+      <h1 id="signin-h">Sign in at the door</h1>
+      <p class="clock"><span id="clock-time">--:--</span><span id="clock-date"></span></p>
+
+      <form id="signin-form" novalidate>
+        <fieldset class="switch">
+          <legend>Who are you?</legend>
+          <label class="tile"><input type="radio" name="kind" value="student" checked><span>PUP student<small>Member or PUP student number</small></span></label>
+          <label class="tile"><input type="radio" name="kind" value="visitor"><span>Visitor<small>No PUP student number</small></span></label>
+        </fieldset>
+
+        <div id="student-fields" class="field">
+          <label for="k-sid">Student number <span class="col">person.student_id</span></label>
+          <input class="big-input" id="k-sid" name="student_id" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="k-sid-hint k-sid-msg">
+          <p class="hint" id="k-sid-hint">Like 2023-00101-MN-0. The 5 middle digits (00101) work too.</p>
+          <p class="match" id="k-sid-match" aria-live="polite"></p>
+          <div id="k-sid-msg"></div>
+        </div>
+
+        <div id="visitor-fields" hidden>
+          <div class="form-row">
+            <div class="field">
+              <label for="k-first">First name <span class="col">first_name</span></label>
+              <input id="k-first" name="first_name" type="text" autocomplete="given-name" maxlength="50" aria-describedby="k-first-msg">
+              <div id="k-first-msg"></div>
+            </div>
+            <div class="field">
+              <label for="k-last">Last name <span class="col">last_name</span></label>
+              <input id="k-last" name="last_name" type="text" autocomplete="family-name" maxlength="50" aria-describedby="k-last-msg">
+              <div id="k-last-msg"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="k-contact">Contact number <span class="col">contact_number</span></label>
+            <input id="k-contact" name="contact_number" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="k-contact-hint k-contact-msg">
+            <p class="hint" id="k-contact-hint">11 digits, like 0918 555 0107. Been here before? Use the same number and we find you.</p>
+            <div id="k-contact-msg"></div>
+          </div>
+          <div class="field">
+            <label for="k-aff">School or organization <span class="col">affiliation</span></label>
+            <input id="k-aff" name="affiliation" type="text" maxlength="100" aria-describedby="k-aff-hint">
+            <p class="hint" id="k-aff-hint">Optional. Visitors are saved as a person with no student ID, never as a member.</p>
+          </div>
+        </div>
+
+        <fieldset class="purposes" id="purposes">
+          <legend>Why are you here? <span class="col">purpose_id</span></legend>
+        </fieldset>
+
+        <div class="notice alert" id="already" role="alert" hidden>
+          <strong>You are already signed in.</strong>
+          <p id="already-text"></p>
+          <button class="btn btn-dark" type="button" id="already-go">Go to my Sign out</button>
+        </div>
+
+        <button class="btn btn-primary btn-xl" type="submit">Sign in</button>
+      </form>
+
+      <div class="done" id="signin-done" hidden tabindex="-1" role="status">
+        <span class="big-check" aria-hidden="true">&#10003;</span>
+        <h2 id="done-name">Signed in</h2>
+        <p id="done-detail"></p>
+        <button class="btn btn-dark" type="button" id="done-next">Next person</button>
+        <p class="hint mt">This screen clears itself in 8 seconds.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="inside" aria-labelledby="inside-h" tabindex="-1">
+      <span class="bin-tag">attendance WHERE time_out IS NULL</span>
+      <h2 id="inside-h">In the HQ now <span id="inside-count">(0)</span></h2>
+      <p class="muted">Leaving? Find your name and tap Sign out. It records <code>time_out</code>.</p>
+      <ul class="inside-list" id="inside-list"></ul>
+      <p class="empty" id="inside-empty" hidden>Nobody is signed in right now.</p>
+    </section>
+  </div>
+</main>
+
+<!-- Shared footer: footer.php -->
+<footer class="foot">
+  <p>Hygears HQ System &middot; PUP student research organization &middot; Prototype with sample data stored in this browser, database <code>hygears_db</code></p>
+</footer>
+<div id="toast-region" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

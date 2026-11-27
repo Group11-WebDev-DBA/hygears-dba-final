@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory | Hygears HQ System</title>
+  <meta name="description" content="Tools and consumables of the Hygears HQ.">
+  <link rel="icon" href="hygears-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=DM+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="items">
+<a class="skip" href="#main">Skip to content</a>
+<!-- Shared header: header.php in the PHP rebuild -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="dashboard.html"><img src="hygears-logo.png" alt="Hygears" width="36" height="36"><span>HQ System<small>Logbook and inventory</small></span></a>
+    <span class="sample-tag">Sample data</span>
+    <p class="who">Signed in as <strong>Paolo Reyes</strong><br>Officer</p>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<nav class="nav" id="nav" aria-label="Main">
+  <ul>
+    <li><a href="index.html">Door kiosk</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="attendance.html">Attendance</a></li>
+    <li><a href="people.html">People</a></li>
+    <li><a href="items.html" aria-current="page">Inventory</a></li>
+    <li><a href="requests.html">Requests <span class="count" hidden>0<span class="visually-hidden"> pending</span></span></a></li>
+    <li><a href="reports.html">Reports</a></li>
+    <li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <div class="page-head">
+    <div>
+      <h1>Inventory</h1>
+      <p>Tools come back by a due date. Consumables are used up. <code>quantity_available</code> is computed by <code>v_item_stock</code>, never typed in.</p>
+    </div>
+    <a class="btn" href="#item-panel">Add an item</a>
+  </div>
+
+  <section class="panel" aria-labelledby="il-h">
+    <div class="panel-head"><h2 id="il-h">Items</h2><span class="source">item JOIN category JOIN v_item_stock</span></div>
+    <form class="filters" id="i-filters" role="search">
+      <div class="field"><label for="i-search">Search</label><input type="search" id="i-search"></div>
+      <div class="field"><label for="i-cat">Category <span class="col">category_id</span></label><select id="i-cat"></select></div>
+      <div class="field"><label for="i-type">Type <span class="col">item_type</span></label><select id="i-type"><option value="">All types</option><option value="tool">Tools</option><option value="consumable">Consumables</option></select></div>
+      <label class="check"><input type="checkbox" id="i-low"> Low stock only</label>
+    </form>
+    <p class="count-line" id="i-count" aria-live="polite"></p>
+    <table class="rtable">
+      <thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col" class="num">Total<span class="col">quantity_total</span></th><th scope="col" class="num">Available<span class="col">quantity_available</span></th><th scope="col" class="num">Reorder at<span class="col">reorder_level</span></th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody id="i-body"></tbody>
+    </table>
+    <p class="rule">Low stock = active, has a <code>reorder_level</code>, and <code>quantity_available &lt;= reorder_level</code> (<code>v_low_stock</code>).</p>
+  </section>
+
+  <div class="cols">
+    <section class="panel" id="item-panel" aria-labelledby="item-title">
+      <div class="panel-head"><h2 id="item-title">Add item</h2><span class="source" id="item-source">INSERT INTO item</span></div>
+      <form class="form" id="item-form" novalidate>
+        <div class="field"><label for="if-name">Name <span class="col">name</span></label><input type="text" id="if-name" name="name" maxlength="100" aria-describedby="if-name-hint if-name-msg">
+          <p class="hint" id="if-name-hint">Put the unit in the name, like &ldquo;Solder wire 0.8 mm spool&rdquo;. The table has no unit column.</p><div id="if-name-msg"></div></div>
+        <div class="field"><label for="if-cat">Category <span class="col">category_id</span></label><select id="if-cat" name="category_id"></select></div>
+        <fieldset class="field"><legend>Type <span class="col">item_type</span></legend>
+          <label class="check"><input type="radio" name="item_type" value="tool" checked> Tool (borrowed, returned by a due date)</label>
+          <label class="check"><input type="radio" name="item_type" value="consumable"> Consumable (used up, never returned)</label>
+        </fieldset>
+        <div class="form-row">
+          <div class="field"><label for="if-total">Quantity <span class="col">quantity_total</span></label><input type="number" id="if-total" name="quantity_total" min="0" step="1" inputmode="numeric" aria-describedby="if-total-hint if-total-msg"><p class="hint" id="if-total-hint"></p><div id="if-total-msg"></div></div>
+          <div class="field"><label for="if-reorder">Reorder level <span class="col">reorder_level</span></label><input type="number" id="if-reorder" name="reorder_level" min="0" step="1" inputmode="numeric" aria-describedby="if-reorder-hint if-reorder-msg"><p class="hint" id="if-reorder-hint">Empty = no low-stock alert (NULL).</p><div id="if-reorder-msg"></div></div>
+        </div>
+        <label class="check"><input type="checkbox" id="if-active" name="is_active" checked> Active (can be requested)</label>
+        <div class="actions"><button class="btn btn-primary" type="submit">Save item</button><button class="btn" type="button" id="if-cancel" hidden>Cancel edit</button></div>
+        <div id="if-result" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="panel" id="restock" aria-labelledby="rs-h">
+      <div class="panel-head"><h2 id="rs-h">Restock a consumable</h2><span class="source">INSERT INTO restock</span></div>
+      <form class="form" id="restock-form" novalidate>
+        <div class="field"><label for="rs-item">Item <span class="col">item_id</span></label><select id="rs-item" name="item_id" aria-describedby="rs-item-hint rs-item-msg"></select>
+          <p class="hint" id="rs-item-hint">Consumables only. <code>v_item_stock</code> adds restocks to consumables; for tools, edit the quantity instead.</p><div id="rs-item-msg"></div></div>
+        <div class="form-row">
+          <div class="field"><label for="rs-qty">Quantity added <span class="col">quantity</span></label><input type="number" id="rs-qty" name="quantity" min="1" step="1" inputmode="numeric" aria-describedby="rs-qty-msg"><div id="rs-qty-msg"></div></div>
+          <div class="field"><label for="rs-date">Date <span class="col">restocked_on</span></label><input type="date" id="rs-date" name="restocked_on" aria-describedby="rs-date-msg"><div id="rs-date-msg"></div></div>
+        </div>
+        <div class="field"><label for="rs-notes">Notes <span class="col">notes</span></label><input type="text" id="rs-notes" name="notes" maxlength="255"></div>
+        <div class="actions"><button class="btn btn-primary" type="submit">Save restock</button></div>
+        <div id="rs-result" aria-live="polite"></div>
+      </form>
+      <h3 class="mt">Restock log</h3>
+      <table class="rtable">
+        <thead><tr><th scope="col">Date</th><th scope="col">Item</th><th scope="col" class="num">Added</th><th scope="col">Notes</th></tr></thead>
+        <tbody id="rs-body"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<!-- Shared footer: footer.php -->
+<footer class="foot">
+  <p>Hygears HQ System &middot; PUP student research organization &middot; Prototype with sample data stored in this browser, database <code>hygears_db</code></p>
+</footer>
+<div id="toast-region" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

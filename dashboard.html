@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Hygears HQ System</title>
+  <meta name="description" content="Officer overview of the Hygears HQ.">
+  <link rel="icon" href="hygears-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=DM+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="dashboard">
+<a class="skip" href="#main">Skip to content</a>
+<!-- Shared header: header.php in the PHP rebuild -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="dashboard.html"><img src="hygears-logo.png" alt="Hygears" width="36" height="36"><span>HQ System<small>Logbook and inventory</small></span></a>
+    <span class="sample-tag">Sample data</span>
+    <p class="who">Signed in as <strong>Paolo Reyes</strong><br>Officer</p>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+<nav class="nav" id="nav" aria-label="Main">
+  <ul>
+    <li><a href="index.html">Door kiosk</a></li>
+    <li><a href="dashboard.html" aria-current="page">Dashboard</a></li>
+    <li><a href="attendance.html">Attendance</a></li>
+    <li><a href="people.html">People</a></li>
+    <li><a href="items.html">Inventory</a></li>
+    <li><a href="requests.html">Requests <span class="count" hidden>0<span class="visually-hidden"> pending</span></span></a></li>
+    <li><a href="reports.html">Reports</a></li>
+    <li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <div class="page-head">
+    <div>
+      <h1>HQ today</h1>
+      <p id="today-line"></p>
+    </div>
+    <a class="btn" href="index.html">Open the door kiosk</a>
+  </div>
+
+  <!-- Each number is the row count of the list it links to -->
+  <div class="stats">
+    <a class="stat" href="index.html#inside"><span class="num" id="s-inside">0</span><span class="label">In the HQ now</span><span class="source">attendance, time_out IS NULL</span></a>
+    <a class="stat" href="requests.html#pending"><span class="num" id="s-pending">0</span><span class="label">Pending requests</span><span class="source">item_request</span></a>
+    <a class="stat" href="requests.html#loans"><span class="num" id="s-overdue">0</span><span class="label">Overdue tools</span><span class="source">v_open_loans.is_overdue</span></a>
+    <a class="stat" href="items.html?low=1"><span class="num" id="s-low">0</span><span class="label">Low stock items</span><span class="source">v_low_stock</span></a>
+    <a class="stat" href="attendance.html"><span class="num" id="s-today">0</span><span class="label">Sign-ins today</span><span class="source">attendance, DATE(time_in)</span></a>
+  </div>
+  <p id="forgot-line" hidden></p>
+
+  <div class="cols wide-left">
+    <section class="panel" aria-labelledby="todo-title">
+      <div class="panel-head">
+        <h2 id="todo-title">Needs an officer</h2>
+        <span class="source">v_open_loans, item_request, v_low_stock</span>
+      </div>
+      <table class="rtable">
+        <thead><tr><th scope="col">What</th><th scope="col">Who</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+        <tbody id="todo-body"></tbody>
+      </table>
+    </section>
+
+    <section class="panel" aria-labelledby="in-title">
+      <div class="panel-head">
+        <h2 id="in-title">In the HQ now</h2>
+        <span class="source">attendance JOIN person JOIN purpose</span>
+      </div>
+      <table class="rtable">
+        <thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col" class="num">Time in</th></tr></thead>
+        <tbody id="inside-body"></tbody>
+      </table>
+      <p class="mt"><a href="attendance.html">See today&rsquo;s full log</a></p>
+    </section>
+  </div>
+</main>
+
+<!-- Shared footer: footer.php -->
+<footer class="foot">
+  <p>Hygears HQ System &middot; PUP student research organization &middot; Prototype with sample data stored in this browser, database <code>hygears_db</code></p>
+</footer>
+<div id="toast-region" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
